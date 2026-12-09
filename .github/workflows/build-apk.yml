@@ -3,7 +3,7 @@ name: Build Mushroom Scanner APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -20,25 +20,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Verify Java version
-        run: |
-          java -version
-          echo "JAVA_HOME=$JAVA_HOME"
-          echo "PATH=$PATH"
+      - name: Verify Java
+        run: java -version
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Grant execute permission
+      - name: Grant permission
         run: chmod +x gradlew
 
-      - name: Stop old Gradle daemon
-        run: ./gradlew --stop
-
-      - name: Build Debug APK
+      - name: Build APK
         run: ./gradlew clean assembleDebug --stacktrace
 
       - name: Upload APK
